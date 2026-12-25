@@ -1266,7 +1266,7 @@ function showPage(name){
   document.getElementById('nb-'+name).classList.add('act');
 
   if(name==='rec')renderRecs();
-  if(name==='sch')renderSch();
+  if(name==='sch'){renderSch();loadScheduleFromSupabase();}
   if(name==='found')renderFoundItems();
 }
 
@@ -1496,6 +1496,17 @@ async function supabaseGet(table,query){
   return res.json();
 }
 let dashFilter='all';
+
+async function loadScheduleFromSupabase(){
+  const rows=await supabaseGet('flight_schedule','flight_date=eq.'+todayKey()+'&order=std.asc');
+  if(!rows.length)return;
+  const list=rows.map((r,i)=>({id:Date.now()+i,airline:r.airline,flt:r.flight_no,route:r.route,std:(r.std||'').slice(0,5),ac:r.ac_reg,done:false,cancelled:r.cancelled}));
+  const reports=await supabaseGet('flight_reports','flight_date=eq.'+todayKey());
+  const done=new Set(reports.map(r=>String(r.flight_no)));
+  list.forEach(r=>{if(done.has(String(r.flt)))r.done=true;});
+  saveSch(list);renderSch();refreshFlightOptions();
+}
+
 async function loadDashboard(){
   const date=todayKey();
   const schedule=await supabaseGet('flight_schedule','flight_date=eq.'+date+'&order=std.asc');
