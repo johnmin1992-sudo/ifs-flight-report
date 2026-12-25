@@ -493,7 +493,7 @@ body.dark .sch-add-btn{background:var(--gold);color:#1A1A2E;}
       <div class="field"><label>DATE</label><input type="date" id="fi-date"></div>
       <div class="field"><label>STAFF NAME</label><input type="text" id="fi-staff" placeholder="STAFF NAME"></div>
       <div class="field"><label>FOUND ITEM</label><input type="text" id="fi-item" placeholder="E.G. WALLET"></div>
-      <div class="field"><label>FLIGHT NO</label><input type="text" id="fi-flight" placeholder="E.G. 231"></div>
+      <div class="field"><label>FLIGHT NO</label><input type="text" id="fi-flight" placeholder="SEARCH FLIGHT..." list="flight-options" oninput="onFoundFlightInput()" onchange="onFoundFlightInput()"></div>
       <div class="field"><label>AC REG</label><input type="text" id="fi-ac" placeholder="E.G. ALZ"></div>
       <div class="field"><label>SECTOR</label><input type="text" id="fi-sector" placeholder="E.G. RGN-SIN"></div>
       <div class="field"><label>SEAT NO</label><input type="text" id="fi-seat" placeholder="E.G. 12A"></div>
@@ -1388,6 +1388,15 @@ function refreshFlightOptions(){
   const list=getSch().filter(r=>!r.cancelled);
   dl.innerHTML=list.map(r=>`<option value="${r.flt}">${r.airline||''} ${r.flt} ${r.route||''} STD ${r.std||''} ${r.ac||''}</option>`).join('');
 }
+
+function onFoundFlightInput(){
+  const flt=document.getElementById('fi-flight').value.trim();
+  const rec=getSch().find(r=>String(r.flt)===flt&&!r.cancelled);
+  if(!rec)return;
+  if(rec.ac)document.getElementById('fi-ac').value=rec.ac;
+  if(rec.route)document.getElementById('fi-sector').value=rec.route;
+}
+
 function onFlightInput(){
   const flt=document.getElementById('f-flt').value.trim();
   const rec=getSch().find(r=>String(r.flt)===flt&&!r.cancelled);
