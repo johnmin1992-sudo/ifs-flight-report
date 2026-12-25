@@ -284,7 +284,7 @@ body.dark .sch-add-btn{background:var(--gold);color:#1A1A2E;}
     <div style="display:flex;gap:10px;">
       <div class="field" style="flex:1;">
         <label>FLIGHT NO</label>
-        <input type="text" id="f-flt" placeholder="E.G. 231" inputmode="numeric">
+        <input type="text" id="f-flt" placeholder="SEARCH FLIGHT..." list="flight-options" oninput="onFlightInput()" onchange="onFlightInput()"><datalist id="flight-options"></datalist>
       </div>
       <div class="field" style="flex:1;">
         <label>AC REG</label>
@@ -328,6 +328,22 @@ body.dark .sch-add-btn{background:var(--gold);color:#1A1A2E;}
         <div class="tsel" id="f-cchk"></div>
       </div>
     </div>
+  </div>
+
+  <!-- AIC -->
+  <div class="card">
+    <div class="card-title">AIC CLEANING</div>
+    <div class="grid2">
+      <div class="field">
+        <div class="lbl-row"><label>AIC START</label><button type="button" class="now-btn" onclick="nowFill('f-aic-start')">NOW</button></div>
+        <div class="tsel" id="f-aic-start"></div>
+      </div>
+      <div class="field">
+        <div class="lbl-row"><label>AIC FINISH</label><button type="button" class="now-btn" onclick="nowFill('f-aic-finish')">NOW</button></div>
+        <div class="tsel" id="f-aic-finish"></div>
+      </div>
+    </div>
+    <div style="font-size:10px;color:var(--muted);margin-top:4px;">Start: team can enter aircraft. Finish: cleaning confirmed and team leaves.</div>
   </div>
 
   <!-- COMMENT -->
@@ -401,6 +417,24 @@ body.dark .sch-add-btn{background:var(--gold);color:#1A1A2E;}
   </div>
 
   <div class="card">
+    <div class="card-title">TEAM LOGIN</div>
+    <div class="grid2">
+      <div class="field"><label>EMAIL</label><input type="email" id="team-email"></div>
+      <div class="field"><label>PASSWORD</label><input type="password" id="team-password"></div>
+    </div>
+    <button class="sch-add-btn" style="width:100%;justify-content:center;" onclick="teamLogin()">LOGIN</button>
+    <div id="team-login-result" style="font-size:11px;color:var(--muted);"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">IMPORT SCHEDULE PDF</div>
+    <div style="font-size:11px;color:var(--muted);line-height:1.5;">8M Flight Details PDF or K7 Daily Duty Roster PDF. Officer and above only.</div>
+    <input type="file" id="pdf-file" accept="application/pdf" style="display:none" onchange="importSchedulePdf(this)">
+    <button class="sch-add-btn" style="width:100%;justify-content:center;" onclick="document.getElementById('pdf-file').click()">IMPORT PDF</button>
+    <div id="pdf-import-result" style="font-size:11px;color:var(--muted);line-height:1.5;"></div>
+  </div>
+
+  <div class="card">
     <div class="card-title">ADD FLIGHT</div>
     <div class="sch-row">
       <div class="field">
@@ -433,16 +467,72 @@ body.dark .sch-add-btn{background:var(--gold);color:#1A1A2E;}
 </div>
 </div>
 
+<!-- DASHBOARD PAGE -->
+<div class="page" id="page-dash">
+  <div class="card">
+    <div class="card-title">HOD DASHBOARD</div>
+    <input type="text" id="dash-search" placeholder="SEARCH FLIGHT, ROUTE, AC..." oninput="loadDashboard()" style="width:100%;margin-bottom:8px;">
+    <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+      <button class="sch-add-btn" onclick="dashFilter='all';loadDashboard()">ALL</button>
+      <button class="sch-add-btn" onclick="dashFilter='pending';loadDashboard()">PENDING</button>
+      <button class="sch-add-btn" onclick="dashFilter='done';loadDashboard()">DONE</button>
+      <button class="sch-add-btn" onclick="dashFilter='loading-pending';loadDashboard()">LOADING PENDING</button>
+      <button class="sch-add-btn" onclick="dashFilter='aic-pending';loadDashboard()">AIC PENDING</button>
+    </div>
+    <div id="dash-summary" style="font-size:12px;color:var(--muted);margin-bottom:8px;">Login first, then open this page.</div>
+    <div id="dash-list"></div>
+  </div>
+</div>
+
+<!-- FOUND ITEM PAGE -->
+<div id="page-found" class="page">
+<div class="wrap" style="padding-bottom:80px;">
+  <div class="card">
+    <div class="card-title">FOUND ITEM RECORD</div>
+    <div class="grid2">
+      <div class="field"><label>DATE</label><input type="date" id="fi-date"></div>
+      <div class="field"><label>STAFF NAME</label><input type="text" id="fi-staff" placeholder="STAFF NAME"></div>
+      <div class="field"><label>FOUND ITEM</label><input type="text" id="fi-item" placeholder="E.G. WALLET"></div>
+      <div class="field"><label>FLIGHT NO</label><input type="text" id="fi-flight" placeholder="E.G. 231"></div>
+      <div class="field"><label>AC REG</label><input type="text" id="fi-ac" placeholder="E.G. ALZ"></div>
+      <div class="field"><label>SECTOR</label><input type="text" id="fi-sector" placeholder="E.G. RGN-SIN"></div>
+      <div class="field"><label>SEAT NO</label><input type="text" id="fi-seat" placeholder="E.G. 12A"></div>
+      <div class="field"><label>ADDITIONAL ITEMS</label><input type="text" id="fi-additional"></div>
+      <div class="field"><label>ESTIMATED PRICE MMK</label><input type="number" id="fi-mmk" min="0"></div>
+      <div class="field"><label>ESTIMATED PRICE USD</label><input type="number" id="fi-usd" min="0" step="0.01"></div>
+      <div class="field"><label>FOUND LOCATION</label><select id="fi-location"><option>ON THE SEAT</option><option>ON THE FLOOR</option><option>OVER HEAD COMPARTMENT</option><option>TOILET</option><option>IN SEAT POCKET</option><option>BETWEEN SEATS</option></select></div>
+      <div class="field"><label>LIST OF CONTENTS</label><input type="text" id="fi-contents" placeholder="CONTENTS"></div>
+      <div class="field"><label>FOUND BY RANK</label><input type="text" id="fi-staff-rank"></div>
+      <div class="field"><label>FOUND BY STAFF NO</label><input type="text" id="fi-staff-no"></div>
+      <div class="field"><label>WITNESS NAME</label><input type="text" id="fi-witness"></div>
+      <div class="field"><label>WITNESS RANK</label><input type="text" id="fi-witness-rank"></div>
+      <div class="field"><label>WITNESS STAFF NO</label><input type="text" id="fi-witness-no"></div>
+      <div class="field"><label>HANDED OVER TO NAME</label><input type="text" id="fi-handover" value="SECURITY"></div>
+      <div class="field"><label>HANDED OVER TO RANK</label><input type="text" id="fi-handover-rank"></div>
+      <div class="field"><label>HANDED OVER TO STAFF NO</label><input type="text" id="fi-handover-no"></div>
+      <div class="field"><label>RETURNED STATUS</label><select id="fi-returned"><option>NOT RETURNED</option><option>RETURNED</option></select></div>
+    </div>
+    <div class="field"><label>PHOTO</label><input type="file" id="fi-photo" accept="image/*"></div>
+    <button class="sch-add-btn" style="width:100%;justify-content:center;" onclick="saveFoundItem()">SAVE FOUND ITEM</button>
+  </div>
+  <div class="card">
+    <div class="card-title">SEARCH BY FLIGHT NO</div>
+    <input type="text" id="fi-search" placeholder="FLIGHT NO" oninput="renderFoundItems()">
+  </div>
+  <div id="fi-list"></div>
+</div>
+</div>
+
 <!-- BOTTOM NAV -->
 <div class="bnav">
   <button class="nbtn act" id="nb-new" onclick="showPage('new')">
     <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
     NEW
   </button>
-  <button class="nbtn" id="nb-rec" onclick="showPage('rec')">
-    <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-    RECORDS
-    <div class="nbadge" id="nb-badge" style="display:none;">0</div>
+  <button class="nbtn" id="nb-dash" onclick="showPage('dash');loadDashboard()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>DASHBOARD</span></button>
+  <button class="nbtn" id="nb-found" onclick="showPage('found')">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    FOUND
   </button>
   <button class="nbtn" id="nb-sch" onclick="showPage('sch')">
     <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
@@ -454,6 +544,8 @@ body.dark .sch-add-btn{background:var(--gold);color:#1A1A2E;}
 <div class="toast" id="toast"></div>
 
 <script>
+const SUPABASE_URL='https://kmyyzhpnoykijlevyqfb.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_CJeY1xjuJtULJFOI1vPA0w_Dc-a8bdM';
 const SHEET_URL='https://script.google.com/macros/s/AKfycbzOQ3XZrlYkFW6viwVt2o_ncEra_7RDHZRs5Rj0FZACAJ9qOf9oaORe_cdztQYvhO3s/exec';
 
 const AC_LIST=[
@@ -469,7 +561,7 @@ function buildSchAcSelect(){
 }
 
 // ===== 24-HOUR TIME HELPERS (HH + MM dropdowns; value always "HH:MM") =====
-const TIME_IDS=['f-std','f-start','f-comp','f-carr','f-cchk'];
+const TIME_IDS=['f-std','f-start','f-comp','f-carr','f-cchk','f-aic-start','f-aic-finish'];
 function pad2(n){return String(n).padStart(2,'0');}
 function buildTimeSelects(){
   let hOpts='<option value="">HH</option>',mOpts='<option value="">MM</option>';
@@ -563,7 +655,7 @@ function loadTheme(){
 }
 
 // INIT
-const APP_VERSION='1.4.3';
+const APP_VERSION='1.5.0-dev';
 
 // Auto-update check: compare version with Github raw file
 async function checkForUpdate(){
@@ -591,8 +683,9 @@ window.addEventListener('DOMContentLoaded',()=>{
   loadStaff();
   buildSchAcSelect();
   renderSch();
+  refreshFlightOptions();
   checkNet();
-  checkForUpdate();
+  // checkForUpdate disabled in dev build
   updateHeaderDate();
   setInterval(updateHeaderDate, 1000);
 
@@ -715,6 +808,10 @@ function saveReport(){
   const comp=getTime('f-comp');
   const carrT=getTime('f-carr');
   const chkT=getTime('f-cchk');
+  const aicStart=getTime('f-aic-start');
+  const aicFinish=getTime('f-aic-finish');
+  if((aicStart&&!aicFinish)||(!aicStart&&aicFinish)){showToast('⚠ ENTER BOTH AIC START AND FINISH');return;}
+  if(aicStart&&aicFinish&&wrapMin(toMin(aicStart),toMin(aicFinish))<0){alert('⛔ CANNOT SAVE\n\n• AIC Finish cannot be before AIC Start');return;}
   if(!date||!rep||!flt||!acRaw||!std||!start||!comp||!document.getElementById('f-comment').value){showToast('⚠ FILL IN REQUIRED FIELDS');return;}
   if(!ac){showToast('⚠ SELECT AC REG FROM THE LIST');return;}
   const v=validateTimes({std,start,comp,carr:carrT,chk:chkT},document.getElementById('f-comment').value);
@@ -754,6 +851,7 @@ function saveReport(){
     std,start,complete:comp,
     crewArr:carrT,
     crewChk:chkT,
+    aicStart,aicFinish,
     comment:document.getElementById('f-comment').value,
     remark:document.getElementById('f-remark').value.trim(),
     requiredList:REQ_ITEMS.filter(i=>reqSt[i]).join(', ')
@@ -782,6 +880,7 @@ function saveReport(){
   }
   // Mark matching schedule flight as done
   matchSchFromReport(fields.date, fields.flightno, fields.acreg);
+  syncReportToSupabase(fields).then(ok=>{if(ok)showToast('✓ REPORT SYNCED TO SUPABASE');});
   resetForm();
   updateBadge();
   renderSch();
@@ -990,6 +1089,8 @@ function editRec(id){
   setTime('f-comp',rec.complete);
   setTime('f-carr',rec.crewArr||'');
   setTime('f-cchk',rec.crewChk||'');
+  setTime('f-aic-start',rec.aicStart||'');
+  setTime('f-aic-finish',rec.aicFinish||'');
   document.getElementById('f-comment').value=rec.comment||'';
   document.getElementById('f-remark').value=rec.remark||'';
   const checkedItems=(rec.requiredList||'').split(', ').filter(Boolean);
@@ -1166,6 +1267,7 @@ function showPage(name){
 
   if(name==='rec')renderRecs();
   if(name==='sch')renderSch();
+  if(name==='found')renderFoundItems();
 }
 
 // TOAST
@@ -1239,7 +1341,7 @@ function renderSch(){
     lbl.textContent=days[d.getDay()]+' '+today;
   }
 
-  const pending=list.filter(r=>!r.done);
+  const pending=list.filter(r=>!r.done&&!r.cancelled);
   const schBadge=document.getElementById('sch-badge');
   if(schBadge){
     schBadge.style.display=pending.length>0?'block':'none';
@@ -1263,26 +1365,39 @@ function renderSch(){
     el.innerHTML='<div class="sch-empty">No flights scheduled for today.<br>Add flights using the form above.</div>';
     return;
   }
-  el.innerHTML=list.map(r=>`
-    <div class="sch-item${r.done?' done':''}">
-      <div onclick="prefillFromSch(${r.id})" style="flex:1;cursor:${r.done?'default':'pointer'}">
-        <div class="sch-flt">FLT ${r.flt}</div>
-        <div class="sch-ac">${r.ac}</div>
+  const sorted=[...list].sort((a,b)=>(a.std||'99:99').localeCompare(b.std||'99:99'));
+  el.innerHTML=sorted.map(r=>`
+    <div class="sch-item${r.done?' done':''}" style="${r.cancelled?'opacity:.5;':''}">
+      <div onclick="prefillFromSch(${r.id})" style="flex:1;cursor:${r.cancelled?'default':'pointer'}">
+        <div class="sch-flt">${r.airline?r.airline+' ':''}FLT ${r.flt}${r.route?' · '+r.route:''}</div>
+        <div class="sch-ac">${r.std?'STD '+r.std+' · ':''}${r.ac||''}</div>${(()=>{const rec=getRecs().find(x=>x.date===todayKey()&&String(x.flightno)===String(r.flt));return rec?`<div class="sch-ac">${rec.reporter} · ${rec.comment||''} · AIC ${rec.aicStart||'-'} - ${rec.aicFinish||'-'}</div>`:'';})()}
       </div>
       <span class="sch-status ${r.done?'sch-status-done':'sch-status-pend'}">
-        ${r.done?'✓ DONE':'PENDING'}
+        ${r.cancelled?'CANCELLED':r.done?'✓ DONE':'PENDING'}
       </span>
       ${r.done?'':
-        `<button class="sch-del" onclick="delSchFlight(${r.id})" title="REMOVE">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
-        </button>`
+        `<button class="sch-del" onclick="swapSchAc(${r.id})" title="AC SWAP" style="width:auto;padding:0 8px;font-size:10px;font-weight:700;">AC SWAP</button>
+        <button class="sch-del" onclick="toggleSchCancel(${r.id})" title="CANCEL" style="width:auto;padding:0 8px;font-size:10px;font-weight:700;">${r.cancelled?'UNDO':'CANCEL'}</button>`
       }
     </div>`).join('');
 }
 
+
+function refreshFlightOptions(){
+  const dl=document.getElementById('flight-options');if(!dl)return;
+  const list=getSch().filter(r=>!r.cancelled);
+  dl.innerHTML=list.map(r=>`<option value="${r.flt}">${r.airline||''} ${r.flt} ${r.route||''} STD ${r.std||''} ${r.ac||''}</option>`).join('');
+}
+function onFlightInput(){
+  const flt=document.getElementById('f-flt').value.trim();
+  const rec=getSch().find(r=>String(r.flt)===flt&&!r.cancelled);
+  if(!rec)return;
+  if(rec.ac)selAC(rec.ac);
+  if(rec.std)setTime('f-std',rec.std);
+}
 function prefillFromSch(id){
   const rec=getSch().find(r=>r.id===id);
-  if(!rec||rec.done)return;
+  if(!rec||rec.cancelled)return;
   // Pre-fill NEW REPORT form with flight no from schedule
   // Flight no only. AC REG and STD are never taken from the schedule.
   const fltEl=document.getElementById('f-flt');
@@ -1292,6 +1407,8 @@ function prefillFromSch(id){
     document.getElementById('f-ac-val').value='';
   }
   fltEl.value=rec.flt;
+  if(rec.ac)selAC(rec.ac);
+  if(rec.std)setTime('f-std',rec.std);
   showPage('new');
   showToast('FLT '+rec.flt+' — SELECT AC REG & FILL IN TIMES');
   window.scrollTo({top:0,behavior:'smooth'});
@@ -1304,11 +1421,9 @@ function matchSchFromReport(date,flt,ac){
     const all=JSON.parse(localStorage.getItem('ifs_schedule')||'{}');
     const list=all[key]||[];
     let changed=false;
-    list.forEach(r=>{
-      if(r.flt.toUpperCase()===flt.toUpperCase()&&r.ac.toUpperCase()===ac.toUpperCase()){
-        r.done=true; changed=true;
-      }
-    });
+    let target=list.find(r=>!r.cancelled&&r.flt.toUpperCase()===flt.toUpperCase()&&(r.ac||'').toUpperCase()===ac.toUpperCase())
+      ||list.find(r=>!r.cancelled&&r.flt.toUpperCase()===flt.toUpperCase());
+    if(target){target.done=true;changed=true;}
     if(changed){all[key]=list;localStorage.setItem('ifs_schedule',JSON.stringify(all));}
   }catch{}
   renderSch();
@@ -1320,6 +1435,247 @@ function updateSchBadge(){
   const pending=list.filter(r=>!r.done).length;
   const b=document.getElementById('sch-badge');
   if(b){b.style.display=pending>0?'block':'none';b.textContent=pending;}
+}
+
+
+function toggleSchCancel(id){
+  const list=getSch();
+  const r=list.find(x=>x.id===id);
+  if(!r)return;
+  r.cancelled=!r.cancelled;
+  r.cancelledAt=r.cancelled?new Date().toISOString():null;
+  saveSch(list);renderSch();
+  showToast(r.cancelled?'FLT '+r.flt+' CANCELLED':'FLT '+r.flt+' RESTORED');
+}
+function swapSchAc(id){
+  const list=getSch();
+  const r=list.find(x=>x.id===id);
+  if(!r)return;
+  const next=prompt('AC SWAP for FLT '+r.flt+'\nCurrent: '+(r.ac||'-')+'\nEnter new AC REG',r.ac||'');
+  if(!next)return;
+  const ac=next.trim().toUpperCase().replace(/^XY-/,'');
+  if(!AC_LIST.includes(ac)){showToast('⚠ AC REG NOT IN LIST');return;}
+  r.acHistory=r.acHistory||[];
+  r.acHistory.push({from:r.ac,to:ac,at:new Date().toISOString()});
+  r.ac=ac;
+  saveSch(list);renderSch();
+  showToast('✓ FLT '+r.flt+' AC '+ac);
+}
+function parseFlightDetailsText(text){
+  const flights=[];let currentAc='';
+  const pat=/(?:(A320-\s*214|A321F|A320|A319|ATR72-600|ATR72-212A)\s+([A-Z]{2}-[A-Z0-9]+)\s+)?(\d{1,2}:\d{2})(\+1)?\s+(\d{3,4})\s+(RGN-[A-Z]{3})\s+/g;
+  let m;
+  while((m=pat.exec(text))!==null){
+    if(m[2])currentAc=m[2].replace(/^XY-/,'');
+    if(m[4])continue;
+    const std=m[3].padStart(5,'0');
+    flights.push({airline:'8M',flt:m[5],route:m[6],std,ac:currentAc==='ER-00008'?'ER-08':currentAc,done:false,cancelled:false,id:Date.now()+flights.length});
+  }
+  return flights;
+}
+function parseDutyRosterText(text){
+  const flights=[];
+  const pat=/K7\s+(\d{3})\s+(RGN\s*-\s*[A-Z]{3})\s+(\d{1,2}:\d{2})\s+(\d{1,2}:\d{2})/g;
+  let m;
+  while((m=pat.exec(text))!==null){
+    const parts=m[3].split(':').map(Number);
+    let mins=parts[0]*60+parts[1]+390;
+    const std=String(Math.floor(mins/60)%24).padStart(2,'0')+':'+String(mins%60).padStart(2,'0');
+    flights.push({airline:'K7',flt:m[1],route:m[2].replace(/\s/g,''),std,ac:'AMF',done:false,cancelled:false,id:Date.now()+flights.length});
+  }
+  return flights;
+}
+
+
+
+async function supabaseGet(table,query){
+  const token=localStorage.getItem('ifs_team_token');
+  if(!token)return [];
+  const res=await fetch(SUPABASE_URL+'/rest/v1/'+table+'?'+query,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+token}});
+  if(!res.ok){const t=await res.text();document.getElementById('dash-summary').textContent='Error '+res.status+' '+t.slice(0,200);return [];}
+  return res.json();
+}
+let dashFilter='all';
+async function loadDashboard(){
+  const date=todayKey();
+  const schedule=await supabaseGet('flight_schedule','flight_date=eq.'+date+'&order=std.asc');
+  const reports=await supabaseGet('flight_reports','flight_date=eq.'+date);
+  const byFlight={};
+  reports.forEach(r=>{byFlight[r.flight_no]=r;});
+  let loadingDone=reports.filter(r=>r.start_loading).length,aicDone=reports.filter(r=>r.aic_start).length;
+  const q=(document.getElementById('dash-search')?.value||'').trim().toUpperCase();
+  const filtered=schedule.filter(r=>{
+    const rep=byFlight[r.flight_no];
+    const loading=rep&&rep.start_loading;
+    const aic=rep&&rep.aic_start;
+    if(q&&!(r.flight_no+' '+r.route+' '+r.ac_reg+' '+r.airline).toUpperCase().includes(q))return false;
+    if(dashFilter==='pending')return !loading||!aic;
+    if(dashFilter==='done')return loading&&aic;
+    if(dashFilter==='loading-pending')return !loading;
+    if(dashFilter==='aic-pending')return !aic;
+    return true;
+  });
+  const rows=filtered.map(r=>{
+    const rep=byFlight[r.flight_no];
+    const loading=rep&&rep.start_loading?'DONE':'PENDING';
+    const aic=rep&&rep.aic_start?'DONE':'PENDING';
+    return `<div class="sch-item"><div class="sch-info"><div class="sch-flt">${r.airline} ${r.flight_no} ${r.route||''}</div><div class="sch-ac">STD ${(r.std||'').slice(0,5)} · ${r.ac_reg||''}</div><div class="sch-ac">Loading <b style="color:${loading==='DONE'?'green':'#c0392b'}">${loading}</b> · AIC <b style="color:${aic==='DONE'?'green':'#c0392b'}">${aic}</b>${rep?' · '+rep.reporter:''}</div></div></div>`;
+  }).join('');
+  document.getElementById('dash-summary').textContent=date+' · Flights '+schedule.length+' · Loading done '+loadingDone+' · AIC done '+aicDone;
+  document.getElementById('dash-list').innerHTML=rows||'<div style="font-size:12px;color:var(--muted);">No schedule found. Import PDF first.</div>';
+}
+
+async function teamLogin(){
+  const email=document.getElementById('team-email').value.trim();
+  const password=document.getElementById('team-password').value;
+  const result=document.getElementById('team-login-result');
+  try{
+    const res=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password})});
+    const data=await res.json();
+    if(!res.ok)throw new Error(data.error_description||data.msg||'Login failed');
+    localStorage.setItem('ifs_team_token',data.access_token);
+    result.textContent='Logged in as '+email;
+    showToast('✓ LOGGED IN');
+  }catch(e){result.textContent=e.message;showToast('⚠ LOGIN FAILED');}
+}
+async function supabaseInsert(table,row){
+  const token=localStorage.getItem('ifs_team_token');
+  if(!token||SUPABASE_ANON_KEY==='PASTE_ANON_KEY_HERE')return false;
+  const res=await fetch(SUPABASE_URL+'/rest/v1/'+table,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify(row)});
+  return res.ok;
+}
+
+async function syncReportToSupabase(fields){
+  return supabaseInsert('flight_reports',{
+    submission_id:fields.submissionId||null,
+    flight_date:fields.date,
+    reporter:fields.reporter,
+    flight_no:String(fields.flightno),
+    ac_reg:fields.acreg||null,
+    std:fields.std||null,
+    start_loading:fields.start||null,
+    complete_loading:fields.complete||null,
+    crew_start_check:fields.crewArr||null,
+    crew_check_complete:fields.crewChk||null,
+    aic_start:fields.aicStart||null,
+    aic_finish:fields.aicFinish||null,
+    comment:fields.comment||null,
+    remark:fields.remark||null,
+    required_list:fields.requiredList||null
+  });
+}
+async function syncFoundItemToSupabase(rec){
+  return supabaseInsert('found_items',{
+    found_date:rec.date,
+    staff_name:rec.staff,
+    staff_rank:rec.staffRank||null,
+    staff_no:rec.staffNo||null,
+    found_item:rec.item,
+    flight_no:String(rec.flight),
+    ac_reg:rec.ac||null,
+    sector:rec.sector||null,
+    seat_no:rec.seat||null,
+    found_location:rec.location||null,
+    list_of_contents:rec.contents||null,
+    additional_items:rec.additional||null,
+    estimated_price_mmk:rec.mmk?Number(rec.mmk):null,
+    estimated_price_usd:rec.usd?Number(rec.usd):null,
+    witness_name:rec.witness||null,
+    witness_rank:rec.witnessRank||null,
+    witness_staff_no:rec.witnessNo||null,
+    handed_over_to:rec.handover||null,
+    handed_over_rank:rec.handoverRank||null,
+    handed_over_staff_no:rec.handoverNo||null,
+    returned_status:rec.returned||'NOT RETURNED'
+  });
+}
+
+async function syncScheduleToSupabase(list){
+  for(const r of list){
+    await supabaseInsert('flight_schedule',{flight_date:todayKey(),airline:r.airline||'8M',flight_no:String(r.flt),route:r.route||null,std:r.std||null,ac_reg:r.ac||null,cancelled:!!r.cancelled,ac_history:r.acHistory||[]});
+  }
+}
+
+async function extractPdfText(file){
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  let raw='';for(let i=0;i<bytes.length;i+=8192)raw+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
+  const chunks=[];
+  const re=/stream\r?\n([\s\S]*?)endstream/g;
+  let m;
+  while((m=re.exec(raw))!==null){
+    try{
+      let streamStr=m[1].replace(/[\r\n]+$/,'');const streamBytes=new Uint8Array(streamStr.length);
+      for(let i=0;i<streamStr.length;i++)streamBytes[i]=streamStr.charCodeAt(i)&255;
+      const ds=new DecompressionStream('deflate');
+      const decompressed=await new Response(new Blob([streamBytes]).stream().pipeThrough(ds)).arrayBuffer();
+      const db=new Uint8Array(decompressed);let content='';for(let i=0;i<db.length;i+=8192)content+=String.fromCharCode.apply(null,db.subarray(i,i+8192));
+      if(!content.includes('TJ')&&!content.includes('Tj'))continue;
+      const tre=/\[([\s\S]*?)\]\s*TJ|\((?:\\.|[^()\\])*\)\s*Tj/g;
+      let tm;
+      while((tm=tre.exec(content))!==null){
+        const seg=tm[1]!==undefined?tm[1]:tm[0];
+        const parts=seg.match(/\((?:\\.|[^()\\])*\)/g)||[];
+        chunks.push(parts.map(x=>x.slice(1,-1).replace(/\\\(/g,'(').replace(/\\\)/g,')')).join(''));
+      }
+    }catch(e){}
+  }
+  return chunks.join(' ');
+}
+async function importSchedulePdf(input){
+  const file=input.files&&input.files[0];
+  if(!file)return;
+  const result=document.getElementById('pdf-import-result');
+  result.textContent='Reading PDF...';
+  try{
+    const text=await extractPdfText(file);
+    const isK7=/Daily Flight Crew Duty Roster|K7\s+\d{3}/.test(text);
+    const imported=isK7?parseDutyRosterText(text):parseFlightDetailsText(text);
+    if(!imported.length)throw new Error('No RGN departures found in this PDF.');
+    const existing=getSch();
+    const byKey=new Map(existing.map(r=>[r.airline+'|'+r.flt+'|'+r.route,r]));
+    let added=0,changed=0;
+    imported.forEach(r=>{
+      const key=r.airline+'|'+r.flt+'|'+r.route;
+      const old=byKey.get(key);
+      if(old){
+        if(old.std!==r.std||old.ac!==r.ac){old.std=r.std;old.ac=r.ac;changed++;}
+      }else{existing.push(r);added++;}
+    });
+    saveSch(existing);renderSch();refreshFlightOptions();syncScheduleToSupabase(existing);
+    result.textContent='Imported '+imported.length+' flights. Added '+added+'. Updated '+changed+'.';
+    showToast('✓ PDF IMPORTED');
+  }catch(e){
+    result.textContent='Import failed. '+e.message;
+    showToast('⚠ PDF IMPORT FAILED');
+  }finally{input.value='';}
+}
+
+
+function getFoundItems(){try{return JSON.parse(localStorage.getItem('ifs_found_items')||'[]');}catch{return[];}}
+function saveFoundItem(){
+  const val=id=>document.getElementById(id).value.trim();
+  const rec={id:Date.now(),date:val('fi-date'),staff:val('fi-staff'),item:val('fi-item'),flight:val('fi-flight'),ac:val('fi-ac'),sector:val('fi-sector'),seat:val('fi-seat'),additional:val('fi-additional'),mmk:val('fi-mmk'),usd:val('fi-usd'),location:val('fi-location'),contents:val('fi-contents'),staffRank:val('fi-staff-rank'),staffNo:val('fi-staff-no'),witness:val('fi-witness'),witnessRank:val('fi-witness-rank'),witnessNo:val('fi-witness-no'),handover:val('fi-handover')||'SECURITY',handoverRank:val('fi-handover-rank'),handoverNo:val('fi-handover-no'),returned:val('fi-returned'),photo:''};
+  if(!rec.date||!rec.staff||!rec.item||!rec.flight){showToast('⚠ FILL DATE, STAFF, ITEM AND FLIGHT NO');return;}
+  const file=document.getElementById('fi-photo').files[0];
+  const done=()=>{
+    const list=getFoundItems();list.unshift(rec);
+    try{localStorage.setItem('ifs_found_items',JSON.stringify(list));}catch(e){showToast('⚠ PHOTO TOO LARGE TO SAVE LOCALLY');return;}
+    renderFoundItems();showToast('✓ FOUND ITEM SAVED');syncFoundItemToSupabase(rec).then(ok=>{if(ok)showToast('✓ FOUND ITEM SYNCED');});
+  };
+  if(file){
+    const reader=new FileReader();
+    reader.onload=()=>{rec.photo=reader.result;done();};
+    reader.readAsDataURL(file);
+  }else done();
+}
+function renderFoundItems(){
+  const el=document.getElementById('fi-list');if(!el)return;
+  const dateEl=document.getElementById('fi-date');
+  if(dateEl&&!dateEl.value)dateEl.value=todayKey();
+  const q=(document.getElementById('fi-search').value||'').trim().toUpperCase();
+  const list=getFoundItems().filter(r=>!q||String(r.flight).toUpperCase().includes(q));
+  if(!list.length){el.innerHTML='<div class="sch-empty">No found items recorded.</div>';return;}
+  el.innerHTML=list.map(r=>`<div class="sch-item"><div style="flex:1;"><div class="sch-flt">${r.item} · FLT ${r.flight}</div><div class="sch-ac">${r.date} · ${r.staff} · ${r.ac||''} ${r.sector||''} ${r.seat?'Seat '+r.seat:''}</div><div class="sch-ac">${r.location||''} ${r.contents?'· '+r.contents:''}</div><div class="sch-ac">Witness ${r.witness||'-'} · Handed over to ${r.handover} · ${r.returned}</div>${r.photo?`<img src="${r.photo}" style="max-width:160px;border-radius:8px;margin-top:6px;">`:''}</div></div>`).join('');
 }
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
