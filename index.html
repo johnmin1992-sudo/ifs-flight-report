@@ -276,7 +276,7 @@ body.dark .sch-add-btn{background:var(--gold);color:#1A1A2E;}
 
     <div class="field">
       <label>REPORTER NAME</label>
-      <select id="f-reporter">
+      <select id="f-reporter"><option>KHIN AYE THWE</option><option>NAY KO LINN</option><option>AUNG KAW ZALL</option><option>PHYO THAN KYAW</option>
         <option value="">LOADING...</option>
       </select>
     </div>
@@ -430,7 +430,7 @@ body.dark .sch-add-btn{background:var(--gold);color:#1A1A2E;}
     <div class="card-title">IMPORT SCHEDULE PDF</div>
     <div style="font-size:11px;color:var(--muted);line-height:1.5;">8M Flight Details PDF or K7 Daily Duty Roster PDF. Officer and above only.</div>
     <input type="file" id="pdf-file" accept="application/pdf" style="display:none" onchange="importSchedulePdf(this)">
-    <button class="sch-add-btn" style="width:100%;justify-content:center;" onclick="document.getElementById('pdf-file').click()">IMPORT PDF</button>
+    <label>VIEW DATE</label><input type="date" id="view-date" onchange="selectedDate=this.value;loadScheduleFromSupabase();renderSch();" style="width:100%;margin-bottom:8px;"><label>IMPORT DATE</label><input type="date" id="import-date" style="width:100%;margin-bottom:8px;"><button class="sch-add-btn" style="width:100%;justify-content:center;" onclick="document.getElementById('pdf-file').click()">IMPORT PDF</button>
     <div id="pdf-import-result" style="font-size:11px;color:var(--muted);line-height:1.5;"></div>
   </div>
 
@@ -491,26 +491,25 @@ body.dark .sch-add-btn{background:var(--gold);color:#1A1A2E;}
     <div class="card-title">FOUND ITEM RECORD</div>
     <div class="grid2">
       <div class="field"><label>DATE</label><input type="date" id="fi-date"></div>
-      <div class="field"><label>STAFF NAME</label><input type="text" id="fi-staff" placeholder="STAFF NAME"></div>
+      <div class="field"><label>FOUND BY NAME</label><input type="text" id="fi-staff" placeholder="STAFF NAME"></div><div class="field"><label>FOUND BY RANK</label><select id="fi-staff-rank"><option>GA</option><option>OFFICER/SPSO</option><option>AE</option><option>EXECUTIVE</option></select></div><div class="field"><label>FOUND BY STAFF NO</label><input type="text" id="fi-staff-no"></div>
       <div class="field"><label>FOUND ITEM</label><input type="text" id="fi-item" placeholder="E.G. WALLET"></div>
       <div class="field"><label>FLIGHT NO</label><input type="text" id="fi-flight" placeholder="SEARCH FLIGHT..." list="flight-options" oninput="onFoundFlightInput()" onchange="onFoundFlightInput()"></div>
       <div class="field"><label>AC REG</label><input type="text" id="fi-ac" placeholder="E.G. ALZ"></div>
       <div class="field"><label>SECTOR</label><input type="text" id="fi-sector" placeholder="E.G. RGN-SIN"></div>
       <div class="field"><label>SEAT NO</label><input type="text" id="fi-seat" placeholder="E.G. 12A"></div>
       <div class="field"><label>ADDITIONAL ITEMS</label><input type="text" id="fi-additional"></div>
-      <div class="field"><label>ESTIMATED PRICE MMK</label><input type="number" id="fi-mmk" min="0"></div>
-      <div class="field"><label>ESTIMATED PRICE USD</label><input type="number" id="fi-usd" min="0" step="0.01"></div>
+      <div class="field"><label>ESTIMATE PRICE</label><input type="number" id="fi-price" min="0" step="0.01"></div><div class="field"><label>CURRENCY</label><select id="fi-currency"><option>USD</option><option>MMK</option></select></div>
       <div class="field"><label>FOUND LOCATION</label><select id="fi-location"><option>ON THE SEAT</option><option>ON THE FLOOR</option><option>OVER HEAD COMPARTMENT</option><option>TOILET</option><option>IN SEAT POCKET</option><option>BETWEEN SEATS</option></select></div>
-      <div class="field"><label>LIST OF CONTENTS</label><input type="text" id="fi-contents" placeholder="CONTENTS"></div>
-      <div class="field"><label>FOUND BY RANK</label><input type="text" id="fi-staff-rank"></div>
-      <div class="field"><label>FOUND BY STAFF NO</label><input type="text" id="fi-staff-no"></div>
+      
+      
+      
       <div class="field"><label>WITNESS NAME</label><input type="text" id="fi-witness"></div>
-      <div class="field"><label>WITNESS RANK</label><input type="text" id="fi-witness-rank"></div>
+      <div class="field"><label>WITNESS RANK</label><select id="fi-witness-rank"><option>OFFICER/SPSO</option><option>AE</option><option>EXECUTIVE</option></select></div>
       <div class="field"><label>WITNESS STAFF NO</label><input type="text" id="fi-witness-no"></div>
       <div class="field"><label>HANDED OVER TO NAME</label><input type="text" id="fi-handover" value="SECURITY"></div>
-      <div class="field"><label>HANDED OVER TO RANK</label><input type="text" id="fi-handover-rank"></div>
+      <div class="field"><label>HANDED OVER TO RANK</label><select id="fi-handover-rank"><option>SECURITY</option><option>PURSER</option></select></div>
       <div class="field"><label>HANDED OVER TO STAFF NO</label><input type="text" id="fi-handover-no"></div>
-      <div class="field"><label>RETURNED STATUS</label><select id="fi-returned"><option>NOT RETURNED</option><option>RETURNED</option></select></div>
+      <div class="field"><label>REMARK</label><input type="text" id="fi-remark"></div>
     </div>
     <div class="field"><label>PHOTO</label><input type="file" id="fi-photo" accept="image/*"></div>
     <button class="sch-add-btn" style="width:100%;justify-content:center;" onclick="saveFoundItem()">SAVE FOUND ITEM</button>
@@ -767,10 +766,10 @@ function togReq(it){
 }
 
 // STAFF LIST — load from Sheet, fallback to hardcoded if offline
-const STAFF_FALLBACK=['YE WIN AUNG','TIN MAUNG NAING','HTUT KO KO','MIN MIN OO','PHYO THURA AUNG','KYAW MYO HTWE','WIN HTEIN','HTOO KO KO','NYAN LIN AUNG','NYEIN AYE','SAW THET HTET AUNG','THU HTET AUNG','THIHA KO KO'];
+const STAFF_FALLBACK=['YE WIN AUNG','TIN MAUNG NAING','HTUT KO KO','MIN MIN OO','PHYO THURA AUNG','KYAW MYO HTWE','WIN HTEIN','HTOO KO KO','NYAN LIN AUNG','NYEIN AYE','SAW THET HTET AUNG','THU HTET AUNG','THIHA KO KO','KHIN AYE THWE','NAY KO LINN','AUNG KAW ZALL','PHYO THAN KYAW'];
 async function loadStaff(){
   const sel=document.getElementById('f-reporter');
-  function fillStaff(names){
+  function fillStaff(names){names=[...new Set([...names,'KHIN AYE THWE','NAY KO LINN','AUNG KAW ZALL','PHYO THAN KYAW'])];
     sel.innerHTML='<option value="">SELECT...</option>'+names.map(n=>`<option>${n}</option>`).join('');
   }
   // Try cache first
@@ -1280,7 +1279,8 @@ function showToast(msg){
 // ═══════════════════════════════════════════════════════
 // SCHEDULE — Today's Flight Checklist
 // ═══════════════════════════════════════════════════════
-function todayKey(){
+let selectedDate=null;
+function todayKey(){if(selectedDate)return selectedDate;
   const t=new Date();
   return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
 }
@@ -1497,10 +1497,23 @@ function parseDutyRosterText(text){
 
 
 
+
+async function refreshToken(){
+  const rt=localStorage.getItem('ifs_refresh_token');
+  if(!rt)return false;
+  const res=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:rt})});
+  if(!res.ok)return false;
+  const data=await res.json();
+  localStorage.setItem('ifs_team_token',data.access_token);
+  if(data.refresh_token)localStorage.setItem('ifs_refresh_token',data.refresh_token);
+  return true;
+}
+
 async function supabaseGet(table,query){
   const token=localStorage.getItem('ifs_team_token');
   if(!token)return [];
   const res=await fetch(SUPABASE_URL+'/rest/v1/'+table+'?'+query,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+token}});
+  if(res.status===401&&await refreshToken())return supabaseGet(table,query);
   if(!res.ok){const t=await res.text();document.getElementById('dash-summary').textContent='Error '+res.status+' '+t.slice(0,200);return [];}
   return res.json();
 }
@@ -1553,7 +1566,7 @@ async function teamLogin(){
     const res=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password})});
     const data=await res.json();
     if(!res.ok)throw new Error(data.error_description||data.msg||'Login failed');
-    localStorage.setItem('ifs_team_token',data.access_token);
+    localStorage.setItem('ifs_team_token',data.access_token);if(data.refresh_token)localStorage.setItem('ifs_refresh_token',data.refresh_token);
     result.textContent='Logged in as '+email;
     showToast('✓ LOGGED IN');
   }catch(e){result.textContent=e.message;showToast('⚠ LOGIN FAILED');}
@@ -1612,7 +1625,7 @@ async function syncFoundItemToSupabase(rec){
 
 async function syncScheduleToSupabase(list){
   for(const r of list){
-    await supabaseInsert('flight_schedule',{flight_date:todayKey(),airline:r.airline||'8M',flight_no:String(r.flt),route:r.route||null,std:r.std||null,ac_reg:r.ac||null,cancelled:!!r.cancelled,ac_history:r.acHistory||[]});
+    await supabaseInsert('flight_schedule',{flight_date:(document.getElementById('import-date').value||todayKey()),airline:r.airline||'8M',flight_no:String(r.flt),route:r.route||null,std:r.std||null,ac_reg:r.ac||null,cancelled:!!r.cancelled,ac_history:r.acHistory||[]});
   }
 }
 
@@ -1699,6 +1712,7 @@ function renderFoundItems(){
 }
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+document.addEventListener('input',function(e){var t=e.target;if(t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&t.type==='text')){t.value=t.value.toUpperCase();}},true);
 </script>
 </body>
 </html>
