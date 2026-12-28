@@ -257,7 +257,7 @@ body.dark .sch-add-btn{background:var(--gold);color:#1A1A2E;}
 </div>
 
 <!-- NEW REPORT PAGE -->
-<div id="page-new" class="page act">
+<div id="login-gate" style="display:none;position:fixed;inset:0;background:#0f1e3a;z-index:99;padding:20px;"><div class="card" style="max-width:420px;margin:80px auto;"><div class="card-title">TEAM LOGIN</div><div class="field"><label>EMAIL</label><input type="email" id="gate-email"></div><div class="field"><label>PASSWORD</label><input type="password" id="gate-password"></div><button class="sch-add-btn" style="width:100%;justify-content:center;" onclick="document.getElementById('team-email').value=document.getElementById('gate-email').value;document.getElementById('team-password').value=document.getElementById('gate-password').value;teamLogin().then(ok=>{if(ok)hideLoginGate();})">LOGIN</button><div id="gate-msg" style="font-size:12px;color:var(--red);margin-top:8px;min-height:16px;"></div></div></div><div id="page-new" class="page act">
 <div class="wrap">
 
   <div class="edit-banner" id="edit-banner">
@@ -430,8 +430,8 @@ body.dark .sch-add-btn{background:var(--gold);color:#1A1A2E;}
     <div class="card-title">IMPORT SCHEDULE PDF</div>
     <div style="font-size:11px;color:var(--muted);line-height:1.5;">8M Flight Details PDF or K7 Daily Duty Roster PDF. Officer and above only.</div>
     <input type="file" id="pdf-file" accept="application/pdf" style="display:none" onchange="importSchedulePdf(this)">
-    <label>VIEW DATE</label><input type="date" id="view-date" onchange="selectedDate=this.value;loadScheduleFromSupabase();renderSch();" style="width:100%;margin-bottom:8px;"><label>IMPORT DATE</label><input type="date" id="import-date" style="width:100%;margin-bottom:8px;"><button class="sch-add-btn" style="width:100%;justify-content:center;" onclick="document.getElementById('pdf-file').click()">IMPORT PDF</button>
-    <div id="pdf-import-result" style="font-size:11px;color:var(--muted);line-height:1.5;"></div>
+    <label>VIEW DATE</label><input type="date" id="view-date" onchange="selectedDate=this.value||null;loadScheduleFromSupabase();" style="width:100%;margin-bottom:8px;"><label>IMPORT DATE</label><input type="date" id="import-date" style="width:100%;margin-bottom:8px;"><button class="sch-add-btn" style="width:100%;justify-content:center;" onclick="startImport()">IMPORT PDF</button>
+    <div id="pdf-import-result" style="font-size:11px;color:var(--muted);line-height:1.5;white-space:pre-line;"></div>
   </div>
 
   <div class="card">
@@ -458,7 +458,7 @@ body.dark .sch-add-btn{background:var(--gold);color:#1A1A2E;}
 
   <div>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-      <div class="card-title" style="font-size:11px;">TODAY'S SCHEDULE</div>
+      <div class="card-title" style="font-size:11px;">SCHEDULE</div>
       <div id="sch-date-lbl" style="font-size:11px;color:var(--muted);font-weight:600;"></div>
     </div>
     <div id="sch-list"></div>
@@ -491,7 +491,7 @@ body.dark .sch-add-btn{background:var(--gold);color:#1A1A2E;}
     <div class="card-title">FOUND ITEM RECORD</div>
     <div class="grid2">
       <div class="field"><label>DATE</label><input type="date" id="fi-date"></div>
-      <div class="field"><label>FOUND BY NAME</label><input type="text" id="fi-staff" placeholder="STAFF NAME"></div><div class="field"><label>FOUND BY RANK</label><select id="fi-staff-rank"><option>GA</option><option>OFFICER/SPSO</option><option>AE</option><option>EXECUTIVE</option></select></div><div class="field"><label>FOUND BY STAFF NO</label><input type="text" id="fi-staff-no"></div>
+      <div class="field"><label>FOUND BY NAME</label><input type="text" id="fi-staff" placeholder="STAFF NAME"></div><div class="field"><label>FOUND BY RANK</label><select id="fi-staff-rank"><option>GA</option><option>OFFICER/SPSO</option><option>AE</option><option>EXECUTIVE</option></select></div><div class="field"><label>FOUND BY STAFF NO</label><input type="text" id="fi-staff-no" class="staff-no" value="M-" inputmode="text" autocomplete="off"></div>
       <div class="field"><label>FOUND ITEM</label><input type="text" id="fi-item" placeholder="E.G. WALLET"></div>
       <div class="field"><label>FLIGHT NO</label><input type="text" id="fi-flight" placeholder="SEARCH FLIGHT..." list="flight-options" oninput="onFoundFlightInput()" onchange="onFoundFlightInput()"></div>
       <div class="field"><label>AC REG</label><input type="text" id="fi-ac" placeholder="E.G. ALZ"></div>
@@ -505,10 +505,10 @@ body.dark .sch-add-btn{background:var(--gold);color:#1A1A2E;}
       
       <div class="field"><label>WITNESS NAME</label><input type="text" id="fi-witness"></div>
       <div class="field"><label>WITNESS RANK</label><select id="fi-witness-rank"><option>OFFICER/SPSO</option><option>AE</option><option>EXECUTIVE</option></select></div>
-      <div class="field"><label>WITNESS STAFF NO</label><input type="text" id="fi-witness-no"></div>
+      <div class="field"><label>WITNESS STAFF NO</label><input type="text" id="fi-witness-no" class="staff-no" value="M-" inputmode="text" autocomplete="off"></div>
       <div class="field"><label>HANDED OVER TO NAME</label><input type="text" id="fi-handover" value="SECURITY"></div>
       <div class="field"><label>HANDED OVER TO RANK</label><select id="fi-handover-rank"><option>SECURITY</option><option>PURSER</option></select></div>
-      <div class="field"><label>HANDED OVER TO STAFF NO</label><input type="text" id="fi-handover-no"></div>
+      <div class="field"><label>HANDED OVER TO STAFF NO</label><input type="text" id="fi-handover-no" class="staff-no" value="M-" inputmode="text" autocomplete="off"></div>
       <div class="field"><label>REMARK</label><input type="text" id="fi-remark"></div>
     </div>
     <div class="field"><label>PHOTO</label><input type="file" id="fi-photo" accept="image/*"></div>
@@ -540,6 +540,17 @@ body.dark .sch-add-btn{background:var(--gold);color:#1A1A2E;}
   </button>
 </div>
 
+<div id="swap-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;align-items:center;justify-content:center;padding:20px;">
+  <div class="card" style="width:100%;max-width:360px;">
+    <div class="card-title" id="swap-title">CHANGE AC</div>
+    <div id="swap-cur" style="font-size:12px;color:var(--muted);"></div>
+    <div class="field"><label>NEW AC REG</label><select id="swap-select"></select></div>
+    <div style="display:flex;gap:8px;margin-top:4px;">
+      <button class="sch-add-btn" id="swap-cancel" style="flex:1;justify-content:center;background:var(--muted);" onclick="closeSwap()">CANCEL</button>
+      <button class="sch-add-btn" id="swap-ok" style="flex:1;justify-content:center;" onclick="confirmSwap()">SWAP</button>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -654,7 +665,7 @@ function loadTheme(){
 }
 
 // INIT
-const APP_VERSION='1.5.0-dev';
+const APP_VERSION='1.5.1-dev';
 
 // Auto-update check: compare version with Github raw file
 async function checkForUpdate(){
@@ -681,8 +692,11 @@ window.addEventListener('DOMContentLoaded',()=>{
   setupAC();
   loadStaff();
   buildSchAcSelect();
+  const _td=todayKey();
+  ['view-date','import-date'].forEach(id=>{const e=document.getElementById(id);if(e&&!e.value)e.value=_td;});
   renderSch();
   refreshFlightOptions();
+  setupStaffNo();
   checkNet();
   // checkForUpdate disabled in dev build
   updateHeaderDate();
@@ -690,37 +704,46 @@ window.addEventListener('DOMContentLoaded',()=>{
 
   updateBadge();
   window.addEventListener('online',()=>checkNet());
-  window.addEventListener('offline',()=>{const e=document.getElementById('netPill');setOffline(e,document.getElementById('banner'));});
+  window.addEventListener('offline',()=>{_netSeq++;const e=document.getElementById('netPill');setOffline(e,document.getElementById('banner'));});
   setInterval(checkNet, 30000);
   migrateRecords();
   setTimeout(autoSync,3000);
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){renderRecs();autoSync();}});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkNet();renderRecs();autoSync();}});
 });
 
-// REAL NETWORK CHECK
+// REAL NETWORK CHECK: asks Supabase itself (our own server), not just "is the phone on wifi"
+// Any answer under 500 means Supabase is alive. 5xx, timeout or no answer = OFFLINE.
+async function pingSupabase(){
+  const ctrl=new AbortController(),tid=setTimeout(()=>ctrl.abort(),4000);
+  try{
+    const res=await fetch(SUPABASE_URL+'/auth/v1/health',{headers:{apikey:SUPABASE_ANON_KEY},cache:'no-store',signal:ctrl.signal});
+    return res.status<500;
+  }catch(e){
+    if(ctrl.signal.aborted)return false;
+    // browser blocked reading the answer (CORS): still check that the server answers at all
+    try{
+      const c2=new AbortController(),t2=setTimeout(()=>c2.abort(),4000);
+      await fetch(SUPABASE_URL+'/auth/v1/health',{mode:'no-cors',cache:'no-store',signal:c2.signal});
+      clearTimeout(t2);return true;
+    }catch(_){return false;}
+  }finally{clearTimeout(tid);}
+}
+let _netSeq=0;
 async function checkNet(){
   const el=document.getElementById('netPill');
   const bn=document.getElementById('banner');
-  // Always set offline first, then verify
-  if(!navigator.onLine){
-    setOffline(el,bn);
-    return;
-  }
-  try{
-    const ctrl=new AbortController();
-    const tid=setTimeout(()=>ctrl.abort(),3000);
-    await fetch('https://www.google.com/favicon.ico',{mode:'no-cors',cache:'no-store',signal:ctrl.signal});
-    clearTimeout(tid);
-    const wasOffline=el.classList.contains('pill-offline');
-    el.className='pill pill-online';
-    el.innerHTML=`<svg width="8" height="8" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="currentColor"/></svg> ONLINE`;
-    if(wasOffline){
-      bn.classList.add('show');
-      setTimeout(()=>bn.classList.remove('show'),3000);
-      autoSync();
-    }
-  }catch(e){
-    setOffline(el,bn);
+  const my=++_netSeq;
+  if(!navigator.onLine){setOffline(el,bn);return;}
+  const ok=await pingSupabase();
+  if(my!==_netSeq)return;                    // a newer check is running; ignore this old answer
+  if(!ok){setOffline(el,bn);return;}
+  const wasOffline=el.classList.contains('pill-offline');
+  el.className='pill pill-online';
+  el.innerHTML=`<svg width="8" height="8" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="currentColor"/></svg> ONLINE`;
+  if(wasOffline){
+    bn.classList.add('show');
+    setTimeout(()=>bn.classList.remove('show'),3000);
+    autoSync();
   }
 }
 function setOffline(el,bn){
@@ -1036,6 +1059,7 @@ function isDueAuto(r){
 async function checkAutoLock(){if(navigator.onLine)await autoSync();}
 setInterval(checkAutoLock,10000);
 async function autoSync(){
+  syncFoundItems();
   const res=await runSync(isDueAuto);
   if(res.ok>0)showToast(`✓ SYNCED ${res.ok} RECORD${res.ok>1?'S':''}`);
 }
@@ -1219,6 +1243,7 @@ setInterval(()=>{
 function updateBadge(){
   const pend=getRecs().filter(r=>!r.synced).length;
   const b=document.getElementById('nb-badge');
+  if(!b)return;   // the RECORDS tab (and its badge) is not in this nav - must not crash init/sync
   b.style.display=pend>0?'block':'none';
   b.textContent=pend;
 }
@@ -1266,7 +1291,7 @@ function showPage(name){
 
   if(name==='rec')renderRecs();
   if(name==='sch'){renderSch();loadScheduleFromSupabase();}
-  if(name==='found')renderFoundItems();
+  if(name==='found'){renderFoundItems();syncFoundItems();}
 }
 
 // TOAST
@@ -1284,21 +1309,26 @@ function todayKey(){if(selectedDate)return selectedDate;
   const t=new Date();
   return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
 }
+function weekdayOf(key){
+  const a=String(key).split('-').map(Number);
+  return ['SUN','MON','TUE','WED','THU','FRI','SAT'][new Date(a[0],a[1]-1,a[2]).getDay()];
+}
 
-function getSch(){
+function getSch(date){
   try{
     const all=JSON.parse(localStorage.getItem('ifs_schedule')||'{}');
-    return all[todayKey()]||[];
+    return all[date||todayKey()]||[];
   }catch{return[];}
 }
 
-function saveSch(list){
+function saveSch(list,date){
   try{
+    const key=date||todayKey();
     const all=JSON.parse(localStorage.getItem('ifs_schedule')||'{}');
-    all[todayKey()]=list;
-    // Keep only last 7 days
+    if(list&&list.length)all[key]=list;else delete all[key];   // no empty leftovers
+    // Keep only the newest 7 days (never the one just saved)
     const keys=Object.keys(all).sort();
-    if(keys.length>7)keys.slice(0,keys.length-7).forEach(k=>delete all[k]);
+    if(keys.length>7)keys.filter(k=>k!==key).slice(0,keys.length-7).forEach(k=>delete all[k]);
     localStorage.setItem('ifs_schedule',JSON.stringify(all));
   }catch{}
 }
@@ -1336,9 +1366,7 @@ function renderSch(){
   const today=todayKey();
   const lbl=document.getElementById('sch-date-lbl');
   if(lbl){
-    const d=new Date();
-    const days=['SUN','MON','TUE','WED','THU','FRI','SAT'];
-    lbl.textContent=days[d.getDay()]+' '+today;
+    lbl.textContent=weekdayOf(today)+' '+today;
   }
 
   const pending=list.filter(r=>!r.done&&!r.cancelled);
@@ -1362,7 +1390,13 @@ function renderSch(){
   const el=document.getElementById('sch-list');
   if(!el)return;
   if(!list.length){
-    el.innerHTML='<div class="sch-empty">No flights scheduled for today.<br>Add flights using the form above.</div>';
+    const st=_schState.date===today?_schState.status:'idle';
+    el.innerHTML=st==='loading'
+      ?'<div class="sch-empty">LOADING SCHEDULE...<br>'+today+'</div>'
+      :'<div class="sch-empty"><b style="font-size:15px;">NO SCHEDULE</b><br>'+weekdayOf(today)+' '+today
+        +(st==='error'?'<br><span style="color:var(--red);">Could not reach Supabase. Try again online.</span>'
+          :st==='nologin'?'<br>Login to load the schedule.'
+          :'<br>Import the PDF above or add a flight.')+'</div>';
     return;
   }
   const sorted=[...list].sort((a,b)=>(a.std||'99:99').localeCompare(b.std||'99:99'));
@@ -1456,20 +1490,53 @@ function toggleSchCancel(id){
   saveSch(list);renderSch();
   showToast(r.cancelled?'FLT '+r.flt+' CANCELLED':'FLT '+r.flt+' RESTORED');
 }
+// AC SWAP: pick the new AC from a dropdown (no typing), then save it on the phone and in Supabase
+let _swapCtx=null;
+const sameFlight=(a,b)=>String(a.flt)===String(b.flt)&&(a.airline||'8M')===(b.airline||'8M');
 function swapSchAc(id){
-  const list=getSch();
-  const r=list.find(x=>x.id===id);
+  const r=getSch().find(x=>x.id===id);
   if(!r)return;
-  const next=prompt('AC SWAP for FLT '+r.flt+'\nCurrent: '+(r.ac||'-')+'\nEnter new AC REG',r.ac||'');
-  if(!next)return;
-  const ac=next.trim().toUpperCase().replace(/^XY-/,'');
-  if(!AC_LIST.includes(ac)){showToast('⚠ AC REG NOT IN LIST');return;}
-  r.acHistory=r.acHistory||[];
-  r.acHistory.push({from:r.ac,to:ac,at:new Date().toISOString()});
-  r.ac=ac;
-  saveSch(list);renderSch();
-  showToast('✓ FLT '+r.flt+' AC '+ac);
+  _swapCtx={id,date:todayKey()};
+  document.getElementById('swap-title').textContent='CHANGE AC · '+(r.airline?r.airline+' ':'')+'FLT '+r.flt;
+  document.getElementById('swap-cur').textContent='Current AC: '+(r.ac||'-');
+  const sel=document.getElementById('swap-select');
+  sel.innerHTML=(AC_LIST.includes(r.ac)?'':'<option value="">SELECT...</option>')
+    +AC_LIST.map(a=>`<option value="${esc(a)}"${a===r.ac?' selected':''}>${esc(a)}${a===r.ac?' (current)':''}</option>`).join('');
+  document.getElementById('swap-modal').style.display='flex';
 }
+function closeSwap(){document.getElementById('swap-modal').style.display='none';_swapCtx=null;}
+async function pushAcSwap(date,r){
+  const res=await supabaseSend('PATCH','flight_schedule',{
+    query:'flight_date=eq.'+date+'&airline=eq.'+encodeURIComponent(r.airline||'8M')+'&flight_no=eq.'+encodeURIComponent(String(r.flt)),
+    body:{ac_reg:r.ac||null,ac_history:r.acHistory||[],updated_at:new Date().toISOString()}});
+  return res.ok;
+}
+function clearSwapPending(date,r){
+  const list=getSch(date),x=list.find(y=>sameFlight(y,r));
+  if(x){delete x.acPending;saveSch(list,date);}
+}
+async function confirmSwap(){
+  if(!_swapCtx)return;
+  const {id,date}=_swapCtx;
+  const to=document.getElementById('swap-select').value;
+  const list=getSch(date),r=list.find(x=>x.id===id);
+  if(!r){closeSwap();return;}
+  if(!to){showToast('⚠ CHOOSE AN AC REG');return;}
+  if(to===r.ac){closeSwap();showToast('SAME AC - NO CHANGE');return;}
+  r.acHistory=[...(r.acHistory||[]),{from:r.ac||null,to,at:new Date().toISOString()}];
+  r.ac=to;r.acPending=true;                 // stays "pending" until Supabase has it
+  saveSch(list,date);closeSwap();
+  if(date===todayKey()){renderSch();refreshFlightOptions();}
+  if(await pushAcSwap(date,r)){clearSwapPending(date,r);showToast('✓ FLT '+r.flt+' AC '+to+' SAVED');}
+  else showToast('✓ AC '+to+' SAVED ON PHONE. WILL SEND WHEN ONLINE AND LOGGED IN');
+}
+// swaps that could not be sent yet are sent on the next schedule load (the server copy must not undo them)
+async function retryPendingSwaps(date){
+  for(const r of getSch(date).filter(x=>x.acPending)){
+    if(await pushAcSwap(date,r))clearSwapPending(date,r);
+  }
+}
+
 function parseFlightDetailsText(text){
   const flights=[];let currentAc='';
   const pat=/(?:(A320-\s*214|A321F|A320|A319|ATR72-600|ATR72-212A)\s+([A-Z]{2}-[A-Z0-9]+)\s+)?(\d{1,2}:\d{2})(\+1)?\s+(\d{3,4})\s+(RGN-[A-Z]{3})\s+/g;
@@ -1498,41 +1565,105 @@ function parseDutyRosterText(text){
 
 
 
+// ═══ LOGIN / SUPABASE HELPERS ═══
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function tokenInfo(){
+  try{
+    const t=localStorage.getItem('ifs_team_token');if(!t)return null;
+    return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+  }catch(e){return null;}
+}
+function tokenValid(){const p=tokenInfo();return !!(p&&p.exp&&p.exp*1000>Date.now()+30000);}
+function showLoginGate(){const g=document.getElementById('login-gate');if(g)g.style.display='block';}
+function hideLoginGate(){const g=document.getElementById('login-gate');if(g)g.style.display='none';}
 async function refreshToken(){
   const rt=localStorage.getItem('ifs_refresh_token');
   if(!rt)return false;
-  const res=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:rt})});
-  if(!res.ok)return false;
-  const data=await res.json();
-  localStorage.setItem('ifs_team_token',data.access_token);
-  if(data.refresh_token)localStorage.setItem('ifs_refresh_token',data.refresh_token);
-  return true;
+  try{
+    const res=await fetchT(SUPABASE_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:rt})},15000);
+    if(!res.ok)return false;
+    const data=await res.json();
+    localStorage.setItem('ifs_team_token',data.access_token);
+    if(data.refresh_token)localStorage.setItem('ifs_refresh_token',data.refresh_token);
+    return true;
+  }catch(e){return false;}
+}
+// A usable access token, renewing it quietly when it has expired. null = not logged in.
+async function getToken(){
+  if(tokenValid())return localStorage.getItem('ifs_team_token');
+  if(await refreshToken()&&tokenValid())return localStorage.getItem('ifs_team_token');
+  return null;
+}
+// For actions that need a login: true only when there is one. Otherwise shows the login screen.
+async function ensureLogin(){
+  if(await getToken())return true;
+  localStorage.removeItem('ifs_team_token');
+  showLoginGate();showToast('LOGIN FIRST');
+  return false;
 }
 
-async function supabaseGet(table,query){
-  const token=localStorage.getItem('ifs_team_token');
-  if(!token)return [];
-  const res=await fetch(SUPABASE_URL+'/rest/v1/'+table+'?'+query,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+token}});
-  if(res.status===401&&await refreshToken())return supabaseGet(table,query);
-  if(!res.ok){const t=await res.text();document.getElementById('dash-summary').textContent='Error '+res.status+' '+t.slice(0,200);return [];}
-  return res.json();
+// GET rows. Returns an array, or null when it could not be read (not logged in / offline / server error).
+async function supabaseGet(table,query,_retry){
+  const token=await getToken();
+  if(!token)return null;
+  try{
+    const res=await fetchT(SUPABASE_URL+'/rest/v1/'+table+'?'+query,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+token}},15000);
+    if(res.status===401&&!_retry&&await refreshToken())return supabaseGet(table,query,true);
+    if(!res.ok)return null;
+    return await res.json();
+  }catch(e){return null;}
+}
+// Write rows. Returns {ok,status}.
+async function supabaseSend(method,table,{query='',body,prefer}={}){
+  const token=await getToken();
+  if(!token)return{ok:false,status:401};
+  try{
+    const headers={apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'};
+    if(prefer)headers.Prefer=prefer;
+    const res=await fetchT(SUPABASE_URL+'/rest/v1/'+table+(query?'?'+query:''),{method,headers,body:JSON.stringify(body)},20000);
+    return{ok:res.ok,status:res.status};
+  }catch(e){return{ok:false,status:0};}
 }
 let dashFilter='all';
 
+// ═══ SCHEDULE LOADING (per date, safe against slow answers for an older date) ═══
+let _schSeq=0,_schState={date:null,status:'idle'};   // status: idle | loading | ok | error | nologin
+// Flights Supabase holds for one date, shaped like the phone's own list. null = could not read.
+async function fetchScheduleFor(date){
+  const rows=await supabaseGet('flight_schedule','flight_date=eq.'+date+'&order=std.asc');
+  if(rows===null)return null;
+  const reports=await supabaseGet('flight_reports','flight_date=eq.'+date);
+  const done=new Set((reports||[]).map(r=>String(r.flight_no)));
+  const mine=getSch(date);
+  return rows.map((r,i)=>{
+    const m=mine.find(x=>String(x.flt)===String(r.flight_no)&&(x.airline||'8M')===r.airline);
+    const keep=m&&m.acPending;
+    return{id:Date.now()+i,airline:r.airline,flt:r.flight_no,route:r.route,std:(r.std||'').slice(0,5),ac:keep?m.ac:r.ac_reg,
+      done:done.has(String(r.flight_no))||!!(m&&m.done),cancelled:!!r.cancelled,
+      acHistory:keep?m.acHistory:(Array.isArray(r.ac_history)?r.ac_history:[]),...(keep?{acPending:true}:{})};
+  });
+}
 async function loadScheduleFromSupabase(){
-  const rows=await supabaseGet('flight_schedule','flight_date=eq.'+todayKey()+'&order=std.asc');
-  if(!rows.length)return;
-  const list=rows.map((r,i)=>({id:Date.now()+i,airline:r.airline,flt:r.flight_no,route:r.route,std:(r.std||'').slice(0,5),ac:r.ac_reg,done:false,cancelled:r.cancelled}));
-  const reports=await supabaseGet('flight_reports','flight_date=eq.'+todayKey());
-  const done=new Set(reports.map(r=>String(r.flight_no)));
-  list.forEach(r=>{if(done.has(String(r.flt)))r.done=true;});
-  saveSch(list);renderSch();refreshFlightOptions();
+  const date=todayKey(),seq=++_schSeq;
+  _schState={date,status:'loading'};
+  renderSch();                       // shows what THIS date has on the phone, or LOADING - never another date
+  const list=await fetchScheduleFor(date);
+  if(seq!==_schSeq||date!==todayKey())return;     // user already moved to another date: drop this answer
+  if(list===null){_schState={date,status:tokenInfo()?'error':'nologin'};renderSch();refreshFlightOptions();return;}
+  _schState={date,status:'ok'};
+  if(list.length)saveSch(list,date);              // an empty answer never erases flights already saved for that date
+  renderSch();refreshFlightOptions();
+  retryPendingSwaps(date);
 }
 
 async function loadDashboard(){
   const date=todayKey();
+  const sum=document.getElementById('dash-summary'),listEl=document.getElementById('dash-list');
   const schedule=await supabaseGet('flight_schedule','flight_date=eq.'+date+'&order=std.asc');
-  const reports=await supabaseGet('flight_reports','flight_date=eq.'+date);
+  if(date!==todayKey())return;
+  if(schedule===null){sum.textContent=tokenInfo()?'Could not reach Supabase. Try again online.':'Login first, then open this page.';listEl.innerHTML='';return;}
+  const reports=(await supabaseGet('flight_reports','flight_date=eq.'+date))||[];
+  if(date!==todayKey())return;
   const byFlight={};
   reports.forEach(r=>{byFlight[r.flight_no]=r;});
   let loadingDone=reports.filter(r=>r.start_loading).length,aicDone=reports.filter(r=>r.aic_start).length;
@@ -1552,29 +1683,46 @@ async function loadDashboard(){
     const rep=byFlight[r.flight_no];
     const loading=rep&&rep.start_loading?'DONE':'PENDING';
     const aic=rep&&rep.aic_start?'DONE':'PENDING';
-    return `<div class="sch-item"><div class="sch-info"><div class="sch-flt">${r.airline} ${r.flight_no} ${r.route||''}</div><div class="sch-ac">STD ${(r.std||'').slice(0,5)} · ${r.ac_reg||''}</div><div class="sch-ac">Loading <b style="color:${loading==='DONE'?'green':'#c0392b'}">${loading}</b> · AIC <b style="color:${aic==='DONE'?'green':'#c0392b'}">${aic}</b>${rep?' · '+rep.reporter:''}</div></div></div>`;
+    return `<div class="sch-item"><div class="sch-info"><div class="sch-flt">${esc(r.airline)} ${esc(r.flight_no)} ${esc(r.route||'')}</div><div class="sch-ac">STD ${esc((r.std||'').slice(0,5))} · ${esc(r.ac_reg||'')}</div><div class="sch-ac">Loading <b style="color:${loading==='DONE'?'green':'#c0392b'}">${loading}</b> · AIC <b style="color:${aic==='DONE'?'green':'#c0392b'}">${aic}</b>${rep?' · '+esc(rep.reporter):''}</div></div></div>`;
   }).join('');
-  document.getElementById('dash-summary').textContent=date+' · Flights '+schedule.length+' · Loading done '+loadingDone+' · AIC done '+aicDone;
-  document.getElementById('dash-list').innerHTML=rows||'<div style="font-size:12px;color:var(--muted);">No schedule found. Import PDF first.</div>';
+  sum.textContent=date+' · Flights '+schedule.length+' · Loading done '+loadingDone+' · AIC done '+aicDone;
+  listEl.innerHTML=rows||(schedule.length?'<div style="font-size:12px;color:var(--muted);">No flights match this filter.</div>':'<div class="sch-empty"><b style="font-size:15px;">NO SCHEDULE</b><br>for '+date+'</div>');
 }
 
 async function teamLogin(){
   const email=document.getElementById('team-email').value.trim();
   const password=document.getElementById('team-password').value;
   const result=document.getElementById('team-login-result');
+  const gmsg=document.getElementById('gate-msg');
+  const say=t=>{result.textContent=t;if(gmsg)gmsg.textContent=t;};
+  if(!email||!password){say('Enter email and password.');showToast('ENTER EMAIL AND PASSWORD');return false;}
   try{
-    const res=await fetch(SUPABASE_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password})});
+    const res=await fetchT(SUPABASE_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password})},15000);
     const data=await res.json();
     if(!res.ok)throw new Error(data.error_description||data.msg||'Login failed');
     localStorage.setItem('ifs_team_token',data.access_token);if(data.refresh_token)localStorage.setItem('ifs_refresh_token',data.refresh_token);
-    result.textContent='Logged in as '+email;
+    say('Logged in as '+email);if(gmsg)gmsg.textContent='';
+    hideLoginGate();
     showToast('✓ LOGGED IN');
-  }catch(e){result.textContent=e.message;showToast('⚠ LOGIN FAILED');}
+    afterLogin();
+    return true;
+  }catch(e){say(e.name==='AbortError'?'No connection. Try again.':e.message);showToast('⚠ LOGIN FAILED');return false;}
+}
+function afterLogin(){
+  const sch=document.getElementById('page-sch');
+  if(sch&&sch.classList.contains('act'))loadScheduleFromSupabase();
+  if(typeof syncFoundItems==='function')syncFoundItems();
+}
+// IMPORT PDF button. Decided from the login itself, in the same tap, so the phone still opens the file picker.
+function startImport(){
+  if(tokenValid()){document.getElementById('pdf-file').click();return;}
+  (async()=>{
+    if(await refreshToken()&&tokenValid()){showToast('SESSION RENEWED - TAP IMPORT PDF AGAIN');return;}
+    localStorage.removeItem('ifs_team_token');showLoginGate();showToast('LOGIN FIRST');
+  })();
 }
 async function supabaseInsert(table,row){
-  const token=localStorage.getItem('ifs_team_token');
-  if(!token||SUPABASE_ANON_KEY==='PASTE_ANON_KEY_HERE')return false;
-  const res=await fetch(SUPABASE_URL+'/rest/v1/'+table,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify(row)});
+  const res=await supabaseSend('POST',table,{body:row,prefer:'resolution=merge-duplicates,return=minimal'});
   return res.ok;
 }
 
@@ -1597,8 +1745,10 @@ async function syncReportToSupabase(fields){
     required_list:fields.requiredList||null
   });
 }
-async function syncFoundItemToSupabase(rec){
-  return supabaseInsert('found_items',{
+// One found item -> one row in found_items. The row id is made on the phone, so sending it twice never makes a duplicate.
+function foundRow(rec){
+  return{
+    id:String(rec.id),
     found_date:rec.date,
     staff_name:rec.staff,
     staff_rank:rec.staffRank||null,
@@ -1609,7 +1759,7 @@ async function syncFoundItemToSupabase(rec){
     sector:rec.sector||null,
     seat_no:rec.seat||null,
     found_location:rec.location||null,
-    list_of_contents:rec.contents||null,
+    list_of_contents:rec.contents||null,        // the REMARK box
     additional_items:rec.additional||null,
     estimated_price_mmk:rec.mmk?Number(rec.mmk):null,
     estimated_price_usd:rec.usd?Number(rec.usd):null,
@@ -1619,14 +1769,30 @@ async function syncFoundItemToSupabase(rec){
     handed_over_to:rec.handover||null,
     handed_over_rank:rec.handoverRank||null,
     handed_over_staff_no:rec.handoverNo||null,
-    returned_status:rec.returned||'NOT RETURNED'
-  });
+    returned_status:rec.returned||'NOT RETURNED',
+    photo_url:rec.photo||null
+  };
+}
+async function syncFoundItemToSupabase(rec){
+  const res=await supabaseSend('POST','found_items',{query:'on_conflict=id',body:foundRow(rec),prefer:'resolution=merge-duplicates,return=minimal'});
+  return res.ok;
 }
 
-async function syncScheduleToSupabase(list){
-  for(const r of list){
-    await supabaseInsert('flight_schedule',{flight_date:(document.getElementById('import-date').value||todayKey()),airline:r.airline||'8M',flight_no:String(r.flt),route:r.route||null,std:r.std||null,ac_reg:r.ac||null,cancelled:!!r.cancelled,ac_history:r.acHistory||[]});
+// Write only what the import added/changed. New flights are upserted on the table's own unique key;
+// amended flights are PATCHed so their cancelled flag and AC swap history are never overwritten.
+async function pushScheduleChanges(date,added,patched){
+  let failed=0;
+  for(const r of added){
+    const res=await supabaseSend('POST','flight_schedule',{query:'on_conflict=flight_date,airline,flight_no',prefer:'resolution=merge-duplicates',
+      body:{flight_date:date,airline:r.airline||'8M',flight_no:String(r.flt),route:r.route||null,std:r.std||null,ac_reg:r.ac||null,cancelled:false,ac_history:[]}});
+    if(!res.ok)failed++;
   }
+  for(const x of patched){
+    const res=await supabaseSend('PATCH','flight_schedule',{query:'flight_date=eq.'+date+'&airline=eq.'+encodeURIComponent(x.airline||'8M')+'&flight_no=eq.'+encodeURIComponent(String(x.flt)),
+      body:{...x.upd,updated_at:new Date().toISOString()}});
+    if(!res.ok)failed++;
+  }
+  return failed;
 }
 
 async function extractPdfText(file){
@@ -1658,25 +1824,53 @@ async function importSchedulePdf(input){
   const file=input.files&&input.files[0];
   if(!file)return;
   const result=document.getElementById('pdf-import-result');
+  if(!(await ensureLogin())){input.value='';result.textContent='Login first, then import.';return;}
+  const date=document.getElementById('import-date').value||todayKey();
   result.textContent='Reading PDF...';
   try{
     const text=await extractPdfText(file);
     const isK7=/Daily Flight Crew Duty Roster|K7\s+\d{3}/.test(text);
-    const imported=isK7?parseDutyRosterText(text):parseFlightDetailsText(text);
-    if(!imported.length)throw new Error('No RGN departures found in this PDF.');
-    const existing=getSch();
-    const byKey=new Map(existing.map(r=>[r.airline+'|'+r.flt+'|'+r.route,r]));
-    let added=0,changed=0;
+    const parsed=isK7?parseDutyRosterText(text):parseFlightDetailsText(text);
+    if(!parsed.length)throw new Error('No RGN departures found in this PDF.');
+    const K=r=>(r.airline||'8M')+'|'+r.flt;
+    const imported=[...new Map(parsed.map(r=>[K(r),r])).values()];       // same flight twice in a PDF = one flight
+    // Compare with what Supabase really holds for that date (not a stale copy on this phone)
+    const existing=await fetchScheduleFor(date);
+    if(existing===null)throw new Error('Cannot reach Supabase. Import needs a connection.');
+    const byKey=new Map(existing.map(r=>[K(r),r]));
+    const missing=existing.filter(r=>!imported.some(i=>K(i)===K(r))).map(r=>r.flt);
+    const changes=[],added=[],patched=[];
     imported.forEach(r=>{
-      const key=r.airline+'|'+r.flt+'|'+r.route;
-      const old=byKey.get(key);
-      if(old){
-        if(old.std!==r.std||old.ac!==r.ac){old.std=r.std;old.ac=r.ac;changed++;}
-      }else{existing.push(r);added++;}
+      const old=byKey.get(K(r));
+      if(!old){existing.push(r);added.push(r);changes.push(r.flt+' ADDED ('+r.std+', '+(r.ac||'-')+', '+(r.route||'-')+')');return;}
+      const parts=[],upd={};
+      if((old.std||'')!==(r.std||'')){parts.push('STD '+(old.std||'-')+' → '+r.std);upd.std=r.std||null;}
+      // a flight whose AC someone swapped by hand: the PDF still carrying the ORIGINAL AC is not an amendment
+      const origAc=(old.acHistory&&old.acHistory.length)?old.acHistory[0].from:null;
+      if((old.ac||'')!==(r.ac||'')&&!(origAc&&origAc===r.ac)){
+        parts.push('AC '+(old.ac||'-')+' → '+(r.ac||'-'));
+        old.acHistory=[...(old.acHistory||[]),{from:old.ac||null,to:r.ac||null,at:new Date().toISOString(),by:'PDF'}];
+        upd.ac_reg=r.ac||null;upd.ac_history=old.acHistory;
+      }
+      if((old.route||'')!==(r.route||'')){parts.push('ROUTE '+(old.route||'-')+' → '+(r.route||'-'));upd.route=r.route||null;}
+      if(parts.length){
+        changes.push(r.flt+': '+parts.join(', '));
+        if(upd.std!==undefined)old.std=r.std;
+        if(upd.ac_reg!==undefined)old.ac=r.ac;
+        if(upd.route!==undefined)old.route=r.route;
+        patched.push({airline:old.airline,flt:old.flt,upd});
+      }
     });
-    saveSch(existing);renderSch();refreshFlightOptions();syncScheduleToSupabase(existing);
-    result.textContent='Imported '+imported.length+' flights. Added '+added+'. Updated '+changed+'.';
-    showToast('✓ PDF IMPORTED');
+    let failed=0;
+    if(added.length||patched.length)failed=await pushScheduleChanges(date,added,patched);
+    saveSch(existing,date);
+    if(date===todayKey()){renderSch();refreshFlightOptions();}
+    const lines=[changes.length?('CHANGED for '+date+' ('+changes.length+'):'):('NOTHING CHANGED for '+date+'. All '+imported.length+' flights in the PDF match what is saved.')];
+    changes.forEach(c=>lines.push('• '+c));
+    if(missing.length)lines.push('Not in this PDF (kept as they are): '+missing.join(', '));
+    if(failed)lines.push('⚠ '+failed+' change'+(failed>1?'s':'')+' NOT saved to Supabase. Import the PDF again when online.');
+    result.textContent=lines.join('\n');
+    showToast(failed?'⚠ NOT FULLY SAVED':changes.length?'CHANGED '+changes.length:'NOTHING CHANGED');
   }catch(e){
     result.textContent='Import failed. '+e.message;
     showToast('⚠ PDF IMPORT FAILED');
@@ -1685,21 +1879,160 @@ async function importSchedulePdf(input){
 
 
 function getFoundItems(){try{return JSON.parse(localStorage.getItem('ifs_found_items')||'[]');}catch{return[];}}
-function saveFoundItem(){
-  const val=id=>document.getElementById(id).value.trim();
-  const rec={id:Date.now(),date:val('fi-date'),staff:val('fi-staff'),item:val('fi-item'),flight:val('fi-flight'),ac:val('fi-ac'),sector:val('fi-sector'),seat:val('fi-seat'),additional:val('fi-additional'),mmk:val('fi-mmk'),usd:val('fi-usd'),location:val('fi-location'),contents:val('fi-contents'),staffRank:val('fi-staff-rank'),staffNo:val('fi-staff-no'),witness:val('fi-witness'),witnessRank:val('fi-witness-rank'),witnessNo:val('fi-witness-no'),handover:val('fi-handover')||'SECURITY',handoverRank:val('fi-handover-rank'),handoverNo:val('fi-handover-no'),returned:val('fi-returned'),photo:''};
+function putFoundItems(list){try{localStorage.setItem('ifs_found_items',JSON.stringify(list));return true;}catch(e){return false;}}
+
+// Staff no always looks like M-1234 (empty "M-" means nobody typed anything)
+function normStaffNo(v){
+  const s=String(v||'').toUpperCase().replace(/\s+/g,'').replace(/^(M-?)+/,'');
+  return 'M-'+s;
+}
+const staffNoOrBlank=v=>{const n=normStaffNo(v);return n==='M-'?'':n;};
+
+// Make the photo small enough to keep on the phone and in Supabase (JPEG, about 300 KB at most)
+function compressPhoto(file){
+  return new Promise((resolve,reject)=>{
+    const url=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{
+      try{
+        const c=document.createElement('canvas'),x=c.getContext('2d');
+        let out='';
+        for(const [mx,q] of [[1000,.7],[800,.55],[650,.5],[500,.4]]){
+          const k=Math.min(1,mx/Math.max(img.naturalWidth,img.naturalHeight));
+          c.width=Math.max(1,Math.round(img.naturalWidth*k));c.height=Math.max(1,Math.round(img.naturalHeight*k));
+          x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+          out=c.toDataURL('image/jpeg',q);
+          if(out.length<=300000)break;
+        }
+        URL.revokeObjectURL(url);resolve(out);
+      }catch(e){URL.revokeObjectURL(url);reject(e);}
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('photo'));};
+    img.src=url;
+  });
+}
+
+let _fiSaving=false;
+async function saveFoundItem(){
+  if(_fiSaving)return;
+  const val=id=>(document.getElementById(id).value||'').trim();
+  const price=val('fi-price'),cur=val('fi-currency');
+  const rec={id:newUUID(),date:val('fi-date'),staff:val('fi-staff'),item:val('fi-item'),flight:val('fi-flight'),ac:val('fi-ac'),sector:val('fi-sector'),seat:val('fi-seat'),
+    additional:val('fi-additional'),mmk:cur==='MMK'?price:'',usd:cur==='USD'?price:'',location:val('fi-location'),contents:val('fi-remark'),
+    staffRank:val('fi-staff-rank'),staffNo:staffNoOrBlank(val('fi-staff-no')),witness:val('fi-witness'),witnessRank:val('fi-witness-rank'),witnessNo:staffNoOrBlank(val('fi-witness-no')),
+    handover:val('fi-handover')||'SECURITY',handoverRank:val('fi-handover-rank'),handoverNo:staffNoOrBlank(val('fi-handover-no')),
+    returned:'NOT RETURNED',photo:'',synced:false,createdAt:new Date().toISOString()};
   if(!rec.date||!rec.staff||!rec.item||!rec.flight){showToast('⚠ FILL DATE, STAFF, ITEM AND FLIGHT NO');return;}
-  const file=document.getElementById('fi-photo').files[0];
-  const done=()=>{
+  _fiSaving=true;
+  try{
+    const file=document.getElementById('fi-photo').files[0];
+    if(file){
+      try{rec.photo=await compressPhoto(file);}
+      catch(e){showToast('⚠ PHOTO CANNOT BE READ. CHOOSE IT AGAIN');return;}
+    }
     const list=getFoundItems();list.unshift(rec);
-    try{localStorage.setItem('ifs_found_items',JSON.stringify(list));}catch(e){showToast('⚠ PHOTO TOO LARGE TO SAVE LOCALLY');return;}
-    renderFoundItems();showToast('✓ FOUND ITEM SAVED');syncFoundItemToSupabase(rec).then(ok=>{if(ok)showToast('✓ FOUND ITEM SYNCED');});
-  };
-  if(file){
-    const reader=new FileReader();
-    reader.onload=()=>{rec.photo=reader.result;done();};
-    reader.readAsDataURL(file);
-  }else done();
+    if(!putFoundItems(list)){showToast('⚠ PHONE STORAGE FULL. NOT SAVED');return;}
+    resetFoundForm();renderFoundItems();showToast('✓ FOUND ITEM SAVED');
+  }finally{_fiSaving=false;}
+  syncFoundItems(true);
+}
+// Keeps "M-" in front of every staff no: typing 1234, m1234 or M-1234 all become M-1234
+function setupStaffNo(){
+  document.querySelectorAll('input.staff-no').forEach(e=>{
+    e.value=normStaffNo(e.value);
+    e.addEventListener('input',()=>{const v=normStaffNo(e.value);if(e.value!==v)e.value=v;});
+    e.addEventListener('focus',()=>{e.value=normStaffNo(e.value);if(e.value==='M-')setTimeout(()=>{try{e.setSelectionRange(2,2);}catch(_){}},0);});
+    e.addEventListener('blur',()=>{e.value=normStaffNo(e.value);});
+  });
+}
+function resetFoundForm(){
+  ['fi-staff','fi-item','fi-flight','fi-ac','fi-sector','fi-seat','fi-additional','fi-price','fi-remark','fi-witness'].forEach(i=>{document.getElementById(i).value='';});
+  ['fi-staff-no','fi-witness-no','fi-handover-no'].forEach(i=>{document.getElementById(i).value='M-';});
+  document.getElementById('fi-handover').value='SECURITY';
+  ['fi-staff-rank','fi-witness-rank','fi-handover-rank','fi-location','fi-currency'].forEach(i=>{document.getElementById(i).selectedIndex=0;});
+  document.getElementById('fi-photo').value='';
+}
+
+// Send found items that are not in Supabase yet. Safe to call many times.
+let _fiSyncing=false;
+async function syncFoundItems(announce){
+  if(_fiSyncing)return;
+  _fiSyncing=true;
+  try{
+    if(!(await getToken()))return;
+    let sent=0;
+    for(const r of getFoundItems().filter(x=>x.synced===false)){
+      if(!(await syncFoundItemToSupabase(r)))continue;
+      const fresh=getFoundItems(),m=fresh.find(x=>x.id===r.id);
+      if(m){m.synced=true;putFoundItems(fresh);}
+      sent++;
+    }
+    if(sent){renderFoundItems();if(announce)showToast('✓ FOUND ITEM SYNCED');}
+  }finally{_fiSyncing=false;}
+}
+
+// Slip = one PNG picture the staff can keep or send
+function slipLines(ctx,text,maxW){
+  const out=[];
+  for(const para of String(text||'-').split('\n')){
+    let line='';
+    for(const w of para.split(/\s+/)){
+      const t=line?line+' '+w:w;
+      if(ctx.measureText(t).width>maxW&&line){out.push(line);line=w;}else line=t;
+    }
+    out.push(line);
+  }
+  return out;
+}
+function loadImg(src){return new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src;});}
+async function downloadFoundSlip(id){
+  const r=getFoundItems().find(x=>String(x.id)===String(id));
+  if(!r){showToast('⚠ ITEM NOT FOUND');return;}
+  try{
+    const W=900,pad=40,labW=260,valW=W-pad*2-labW;
+    const money=r.usd?r.usd+' USD':(r.mmk?r.mmk+' MMK':'-');
+    const rows=[['DATE',r.date],['FLIGHT NO',r.flight],['AC REG',r.ac],['SECTOR',r.sector],['SEAT NO',r.seat],
+      ['FOUND ITEM',r.item],['ADDITIONAL ITEMS',r.additional],['REMARK',r.contents],['ESTIMATE PRICE',money],['FOUND LOCATION',r.location],
+      ['FOUND BY',[r.staff,r.staffRank,r.staffNo].filter(Boolean).join(' · ')],
+      ['WITNESS',[r.witness,r.witnessRank,r.witnessNo].filter(Boolean).join(' · ')],
+      ['HANDED OVER TO',[r.handover,r.handoverRank,r.handoverNo].filter(Boolean).join(' · ')],
+      ['STATUS',r.returned||'NOT RETURNED']];
+    const photo=r.photo?await loadImg(r.photo):null;
+    const c=document.createElement('canvas'),x=c.getContext('2d');
+    const FONT='20px Arial, Helvetica, sans-serif',BOLD='bold 18px Arial, Helvetica, sans-serif';
+    const layout=draw=>{
+      let y=0;
+      if(draw){x.fillStyle='#fff';x.fillRect(0,0,W,c.height);x.fillStyle='#0d2b55';x.fillRect(0,0,W,110);
+        x.fillStyle='#fff';x.textBaseline='top';x.font='bold 28px Arial, Helvetica, sans-serif';x.fillText('MYANMAR AIRWAYS INTERNATIONAL',pad,26);
+        x.font='20px Arial, Helvetica, sans-serif';x.fillText('IN-FLIGHT SERVICES  —  FOUND ITEM SLIP',pad,66);}
+      y=140;
+      for(const [lab,v] of rows){
+        x.font=FONT;const ls=slipLines(x,v,valW),h=Math.max(1,ls.length)*28+14;
+        if(draw){x.fillStyle='#666';x.font=BOLD;x.fillText(lab,pad,y);x.fillStyle='#111';x.font=FONT;ls.forEach((l,i)=>x.fillText(l,pad+labW,y-2+i*28));
+          x.strokeStyle='#ddd';x.beginPath();x.moveTo(pad,y+h-8);x.lineTo(W-pad,y+h-8);x.stroke();}
+        y+=h;
+      }
+      if(photo){
+        const k=Math.min(1,(W-pad*2)/photo.width,420/photo.height),pw=photo.width*k,ph=photo.height*k;
+        y+=10;if(draw)x.drawImage(photo,pad,y,pw,ph);y+=ph+20;
+      }
+      y+=50;
+      if(draw){x.strokeStyle='#111';x.fillStyle='#444';x.font='16px Arial, Helvetica, sans-serif';
+        [['FOUND BY',pad],['RECEIVED BY',W/2+20]].forEach(([t,sx])=>{x.beginPath();x.moveTo(sx,y+60);x.lineTo(sx+W/2-pad-20,y+60);x.stroke();x.fillText(t+' (SIGNATURE)',sx,y+68);});}
+      y+=110;
+      if(draw){x.fillStyle='#888';x.font='14px Arial, Helvetica, sans-serif';x.fillText('Saved '+(r.createdAt?r.createdAt.slice(0,16).replace('T',' '):r.date)+'  ·  IFS Flight Report',pad,y);}
+      return y+40;
+    };
+    c.width=W;c.height=layout(false);
+    layout(true);
+    const blob=await new Promise(res=>c.toBlob(res,'image/png'));
+    if(!blob)throw new Error('png');
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='FoundItem_FLT'+String(r.flight).replace(/[^\w-]/g,'')+'_'+r.date+'.png';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    showToast('✓ SLIP DOWNLOADED');
+  }catch(e){showToast('⚠ SLIP FAILED. TRY AGAIN');}
 }
 function renderFoundItems(){
   const el=document.getElementById('fi-list');if(!el)return;
@@ -1708,11 +2041,15 @@ function renderFoundItems(){
   const q=(document.getElementById('fi-search').value||'').trim().toUpperCase();
   const list=getFoundItems().filter(r=>!q||String(r.flight).toUpperCase().includes(q));
   if(!list.length){el.innerHTML='<div class="sch-empty">No found items recorded.</div>';return;}
-  el.innerHTML=list.map(r=>`<div class="sch-item"><div style="flex:1;"><div class="sch-flt">${r.item} · FLT ${r.flight}</div><div class="sch-ac">${r.date} · ${r.staff} · ${r.ac||''} ${r.sector||''} ${r.seat?'Seat '+r.seat:''}</div><div class="sch-ac">${r.location||''} ${r.contents?'· '+r.contents:''}</div><div class="sch-ac">Witness ${r.witness||'-'} · Handed over to ${r.handover} · ${r.returned}</div>${r.photo?`<img src="${r.photo}" style="max-width:160px;border-radius:8px;margin-top:6px;">`:''}</div></div>`).join('');
+  el.innerHTML=list.map(r=>{
+    const sid=String(r.id).replace(/[^\w-]/g,'');
+    const st=r.synced===true?'<span style="color:#2e9d5b;">✓ SYNCED</span>':(r.synced===false?'<span style="color:#d98a00;">⏳ NOT SYNCED YET</span>':'');
+    return `<div class="sch-item"><div style="flex:1;"><div class="sch-flt">${esc(r.item)} · FLT ${esc(r.flight)}</div><div class="sch-ac">${esc(r.date)} · ${esc(r.staff)} ${esc(r.staffNo||'')} · ${esc(r.ac||'')} ${esc(r.sector||'')} ${r.seat?'Seat '+esc(r.seat):''}</div><div class="sch-ac">${esc(r.location||'')} ${r.contents?'· '+esc(r.contents):''}</div><div class="sch-ac">Witness ${esc(r.witness||'-')} · Handed over to ${esc(r.handover)} · ${esc(r.returned||'NOT RETURNED')} ${st}</div><button onclick="downloadFoundSlip('${sid}')">DOWNLOAD SLIP</button>${r.photo?`<img src="${esc(r.photo)}" style="max-width:160px;border-radius:8px;margin-top:6px;display:block;">`:''}</div></div>`;
+  }).join('');
 }
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 document.addEventListener('input',function(e){var t=e.target;if(t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&t.type==='text')){t.value=t.value.toUpperCase();}},true);
 </script>
-</body>
+<script>if(!localStorage.getItem("ifs_team_token"))document.getElementById("login-gate").style.display="block";</script></body>
 </html>
